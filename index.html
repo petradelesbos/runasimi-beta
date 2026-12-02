@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#58a700"><link rel="manifest" href="manifest.json"><title>Runasimi Qosqo</title>
+<style>
+:root{--bg:#fff;--fg:#3c3c3c;--mut:#777;--card:#f7f7f7;--bd:#e5e5e5;--g:#58cc02;--gd:#58a700;--r:#ff4b4b;--b:#1cb0f6;--y:#ffc800}
+@media(prefers-color-scheme:dark){:root{--bg:#131f24;--fg:#f1f7fb;--mut:#9aa8b0;--card:#202f36;--bd:#37464f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app{max-width:520px;margin:auto;padding:14px;min-height:100vh}
+.top{display:flex;justify-content:space-between;font-weight:700;margin-bottom:12px}
+.unit{background:var(--g);color:#fff;border-radius:16px;padding:14px;margin:18px 0 8px}.unit small{opacity:.9}
+.node{display:block;width:100%;text-align:left;border:2px solid var(--bd);border-bottom-width:5px;background:var(--card);color:var(--fg);border-radius:16px;padding:14px;margin:8px 0;font-size:16px}
+.node.lock{opacity:.5}.node b{display:block}.node span{color:var(--mut);font-size:14px}
+.btn{width:100%;border:0;border-bottom:5px solid var(--gd);background:var(--g);color:#fff;font-weight:800;font-size:16px;border-radius:14px;padding:14px;margin-top:10px;text-transform:uppercase}
+.btn[disabled]{background:var(--bd);border-color:var(--mut);color:var(--mut)}.btn.red{background:var(--r);border-color:#c33}
+.bar{height:14px;background:var(--bd);border-radius:9px;flex:1;margin:0 10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g);transition:width .3s}
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--bd);border-bottom-width:5px;background:var(--card);color:var(--fg);border-radius:14px;padding:14px;margin:8px 0;font-size:17px}
+.opt.sel{border-color:var(--b);background:#1cb0f633}
+.q{font-size:22px;font-weight:800;margin:20px 0}.hint{color:var(--mut);font-size:14px}
+.tray{min-height:54px;border-bottom:2px solid var(--bd);padding:6px 0;display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:2px solid var(--bd);border-bottom-width:4px;background:var(--card);color:var(--fg);border-radius:12px;padding:8px 12px;font-size:17px}
+.fb{margin-top:14px;padding:14px;border-radius:14px;font-weight:700}.ok{background:#58cc0233;color:var(--gd)}.no{background:#ff4b4b33;color:var(--r)}
+.tab{display:flex;gap:8px;margin:10px 0}.tab button{flex:1;border:2px solid var(--bd);background:var(--card);color:var(--fg);border-radius:12px;padding:10px}
+.x{background:none;border:0;color:var(--mut);font-size:24px}
+</style></head><body><div id="app"></div>
+<script>
+// Ortografía y datos: Cusihuamán, Gramática Quechua Cuzco-Collao (§2 fonología, §5.13 pronombres, numerales, §5.13.3-4)
+const U=[
+{t:"Runa: personas",s:"Pronombres (§5.13.1)",v:[["noqa","yo"],["qan","tú / usted"],["pay","él / ella"],["noqanchis","nosotros (incluye a quien escucha)"],["noqayku","nosotros (excluye a quien escucha)"],["qankuna","ustedes"],["paykuna","ellos / ellas"]],
+ f:[["Qan hamunki","Tú vienes"],["Pay sipas","Ella es chica"],["Noqayku hamuyku","Nosotros (sin ti) venimos"]],n:"El plural de noqa es doble: noqanchis incluye a quien te escucha, noqayku no. Con qan y pay el plural es -kuna."},
+{t:"Kay, chay, chahay",s:"Demostrativos (§5.13.3)",v:[["kay","este / esto"],["chay","ese / eso"],["chahay","aquel / aquello"],["wasi","casa"],["runa","persona"],["sipas","chica"],["unu","agua"]],
+ f:[["Kay wasi","Esta casa"],["Chay runa","Esa persona"],["Chahay sipas","Aquella chica"]],n:"Tres grados de distancia: kay (cerca), chay (medio), chahay (lejos)."},
+{t:"Ima, pi, may",s:"Interrogativos (§5.13.4)",v:[["pi","quién"],["ima","qué"],["may","dónde"],["pagarin","mañana"],["kunan","ahora"],["mishi","gato"],["alqo","perro"]],
+ f:[["Ima kay","¿Qué es esto?"],["Pitaq chay runa","¿Quién es esa persona?"],["Imatan ruwanki","¿Qué haces?"]],n:"pi se usa para personas, ima para cosas y animales, may para lugares."},
+{t:"Chunka: números",s:"Numerales (§5.14)",v:[["hoq","1"],["iskay","2"],["kinsa","3"],["tawa","4"],["pisqa","5"],["soqta","6"],["qanchis","7"],["pusaq","8"],["isqon","9"],["chunka","10"]],
+ f:[["Iskay chunka","20"],["Kinsa chunka","30"],["Tawa chunka","40"]],n:"Las decenas se forman multiplicando chunka (10): iskay chunka = 2 × 10."},
+{t:"Verbo y persona",s:"Sufijos verbales",v:[["-ni","yo (hamuni: vengo)"],["-nki","tú (hamunki: vienes)"],["-n","él / ella (hamun: viene)"],["-nchis","nosotros incl. (hamunchis)"],["-nkichis","ustedes (hamunkichis)"],["-nku","ellos (hamunku: vienen)"]],
+ f:[["Qan ruwanki","Tú haces"],["Noqa hamuni","Yo vengo"],["Pay yachan","Él sabe"]],n:"La persona va pegada a la raíz verbal: hamu- + -nki. Con qan o noqa solos, el pronombre suele omitirse (§5.13.1)."},
+{t:"Sonidos y acento",s:"Fonología (§2)",v:[["ch’uspi","mosca"],["qolqe","plata"],["atoq","zorro"],["qowi","conejo"],["uma","cabeza"],["simi","boca"],["usa","piojo"],["pisqa","5"]],
+ f:[["Atoq alqo","Zorro y perro"],["Uma simi","Cabeza, boca"]],n:"La palabra quechua es grave: el golpe de voz cae en la penúltima sílaba (qolqe, sipas). Existen consonantes simples, aspiradas (kh, ph) y glotalizadas (k’, q’, ch’). No hay secuencia de vocales."}];
+const $=s=>document.querySelector(s),app=$("#app");
+let S={xp:0,done:{},streak:0,day:""};try{S=Object.assign(S,JSON.parse(localStorage.getItem("rq")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("rq",JSON.stringify(S))}catch(e){}};
+const sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+function home(){let h=`<div class="top"><span>🔥 ${S.streak}</span><span>⭐ ${S.xp} XP</span></div><h2>Runasimi Qosqo-Qollaw</h2><p class="hint">Quechua cuzqueño-collao, basado en la gramática de Cusihuamán.</p>`;
+U.forEach((u,i)=>{const ok=i==0||S.done[i-1];h+=`<div class="unit"><small>Unidad ${i+1}</small><br><b>${u.t}</b><br><small>${u.s}</small></div><button class="node ${ok?"":"lock"}" onclick="${ok?`note(${i})`:""}"><b>${S.done[i]?"✅":"📘"} Nota gramatical</b><span>${u.n.slice(0,60)}…</span></button><button class="node ${ok?"":"lock"}" onclick="${ok?`start(${i})`:""}"><b>${ok?"▶️":"🔒"} Lección ${S.done[i]?"(repasar)":""}</b><span>${u.v.length} palabras · ${u.f.length} frases</span></button>`});app.innerHTML=h}
+function note(i){const u=U[i];app.innerHTML=`<button class="x" onclick="home()">←</button><h2>${u.t}</h2><p>${u.n}</p>`+u.v.map(v=>`<div class="node"><b>${v[0]}</b><span>${v[1]}</span></div>`).join("")+`<button class="btn" onclick="start(${i})">Practicar</button>`}
+let L;
+function start(i){const u=U[i];let q=[];
+sh(u.v).forEach(p=>{const w=sh(u.v.filter(x=>x!=p)).slice(0,3).map(x=>x[1]);q.push({k:"c",p:`¿Qué significa «${p[0]}»?`,o:sh([p[1],...w]),a:p[1]});
+const w2=sh(u.v.filter(x=>x!=p)).slice(0,3).map(x=>x[0]);q.push({k:"c",p:`¿Cómo se dice «${p[1]}»?`,o:sh([p[0],...w2]),a:p[0]})});
+u.f.forEach(f=>{q.push({k:"b",p:"Traduce al quechua",t:f[1],a:f[0].split(" "),o:sh(f[0].split(" ").concat(sh(u.v).slice(0,2).map(x=>x[0])))})});
+q=sh(q).slice(0,12);L={i,q,n:0,h:5,xp:0,sel:null,bld:[],chk:false};ask()}
+function ask(){const Q=L.q[L.n];if(!Q)return end();let h=`<div class="top"><button class="x" onclick="home()">✕</button><div class="bar"><i style="width:${L.n/L.q.length*100}%"></i></div><span>❤️ ${L.h}</span></div><div class="q">${Q.p}</div>`;
+if(Q.k=="c")h+=Q.o.map((o,j)=>`<button class="opt ${L.sel===j?"sel":""}" onclick="pick(${j})">${o}</button>`).join("");
+else{h+=`<div class="q" style="font-size:19px">«${Q.t}»</div><div class="tray">${L.bld.map((w,j)=>`<button class="chip" onclick="unb(${j})">${w}</button>`).join("")}</div><div class="tray" style="border:0">${Q.o.map((w,j)=>L.bld.includes(j+"|"+w)?"":`<button class="chip" onclick="bld(${j})">${w}</button>`).join("")}</div>`}
+h+=`<div id="fb"></div><button id="go" class="btn" onclick="check()" ${L.chk||L.sel!==null||L.bld.length?"":"disabled"}>${L.chk?"Continuar":"Comprobar"}</button>`;app.innerHTML=h}
+function pick(j){if(L.chk)return;L.sel=j;ask()}
+function bld(j){if(L.chk)return;L.bld.push(L.q[L.n].o[j]);ask()}
+function unb(j){if(L.chk)return;L.bld.splice(j,1);ask()}
+function check(){const Q=L.q[L.n];if(L.chk){L.n++;L.sel=null;L.bld=[];L.chk=false;return L.h<=0?end(true):ask()}
+const ok=Q.k=="c"?Q.o[L.sel]==Q.a:L.bld.join(" ")==Q.a.join(" ");L.chk=true;if(ok)L.xp+=10;else L.h--;
+ask();$("#fb").innerHTML=`<div class="fb ${ok?"ok":"no"}">${ok?"¡Allinmi! Correcto":"Respuesta: "+(Q.k=="c"?Q.a:Q.a.join(" "))}</div>`}
+function end(fail){const d=new Date().toDateString();if(!fail){S.xp+=L.xp;S.done[L.i]=1;if(S.day!=d){S.streak++;S.day=d}save()}
+app.innerHTML=`<div style="text-align:center;margin-top:60px"><div style="font-size:64px">${fail?"💔":"🏔️"}</div><h2>${fail?"Sin corazones":"¡Sulpayki! Lección completa"}</h2><p>${fail?"Repasa la nota y vuelve a intentarlo.":"+"+L.xp+" XP"}</p><button class="btn" onclick="home()">Continuar</button></div>`}
+home();if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
